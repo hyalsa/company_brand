@@ -1,0 +1,67 @@
+{
+ "actions": [],
+ "creation": "2026-12-03 02:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-03 02:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Company Brand",
+ "name": "Brand App",
+ "owner": "Administrator",
+ "field_order": [
+  "app",
+  "brand_name",
+  "brand_name_ar",
+  "source_name",
+  "logo"
+ ],
+ "fields": [
+  {
+   "fieldname": "app",
+   "fieldtype": "Data",
+   "label": "App",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Technical app name, e.g. hrms, crm, helpdesk."
+  },
+  {
+   "fieldname": "brand_name",
+   "fieldtype": "Data",
+   "label": "Name (English)",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "brand_name_ar",
+   "fieldtype": "Data",
+   "label": "Name (Arabic)",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "source_name",
+   "fieldtype": "Data",
+   "label": "Text to Replace",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Product name to replace inside interface text, e.g. Frappe HR. Leave empty to only rename the app icon."
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Icon",
+   "description": "Square icon. Leave empty to use the built-in Nazim icon for this app."
+  }
+ ],
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

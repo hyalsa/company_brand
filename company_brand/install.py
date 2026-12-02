@@ -15,7 +15,17 @@ import os
 
 import frappe
 
-from company_brand.branding import DEFAULTS, clear_brand_cache, get_brand, is_arabic, name_for
+from company_brand.branding import (
+	DEFAULTS,
+	KNOWN_APPS,
+	app_label,
+	clear_brand_cache,
+	default_icon,
+	get_brand,
+	installed_brand_apps,
+	is_arabic,
+	name_for,
+)
 
 SETTINGS = "Brand Settings"
 
@@ -56,7 +66,41 @@ def ensure_brand_settings():
 	for field, value in values.items():
 		if not frappe.db.get_single_value(SETTINGS, field):
 			frappe.db.set_single_value(SETTINGS, field, value)
+	seed_app_rows()
 	clear_brand_cache()
+
+
+def seed_app_rows():
+	"""Add a default row for each known Frappe app that is installed.
+
+	Each app is added once only, so a row the user deleted is not added back.
+	"""
+	installed = set(frappe.get_installed_apps())
+	seeded = set(_get_json("seeded_apps", default=[]))
+	todo = [app for app in KNOWN_APPS if app in installed and app not in seeded]
+	if not todo:
+		return
+
+	doc = frappe.get_single(SETTINGS)
+	existing = {(row.app or "").strip() for row in doc.apps}
+	for app in todo:
+		if app not in existing:
+			defaults = KNOWN_APPS[app]
+			doc.append(
+				"apps",
+				{
+					"app": app,
+					"brand_name": defaults["brand_name"],
+					"brand_name_ar": defaults["brand_name_ar"],
+					"source_name": defaults["source_name"],
+				},
+			)
+		seeded.add(app)
+
+	doc.seeded_apps = json.dumps(sorted(seeded))
+	doc.flags.skip_apply = True  # the caller applies the brand afterwards
+	doc.flags.ignore_permissions = True
+	doc.save()
 
 
 def apply_brand():
@@ -73,6 +117,14 @@ def apply_brand():
 	_set_setting("Website Settings", "app_name", label)
 	_set_setting("System Settings", "app_name", label)
 	_set_setting("System Settings", "disable_standard_email_footer", 1, also_default=True)
+
+	# Frappe CRM has its own official branding settings.
+	crm = installed_brand_apps(brand).get("crm")
+	if crm and frappe.db.exists("DocType", "FCRM Settings"):
+		crm_icon = crm["mark"] if crm["mark"].startswith(("/files/", "http")) else default_icon("crm")
+		_set_setting("FCRM Settings", "brand_name", app_label(crm, system_lang))
+		_set_setting("FCRM Settings", "brand_logo", crm_icon)
+		_set_setting("FCRM Settings", "favicon", default_icon("crm", 180) if crm_icon.endswith(".svg") else crm_icon)
 
 	sync_translations(brand)
 	_clear_caches()
@@ -133,7 +185,7 @@ def _set_json(field, value):
 
 
 # ------------------------------------------------------------------
-# Translations: "ERPNext" -> brand name, in every language in use
+# Translations: "ERPNext" / "Frappe HR" ... -> brand names, in every language in use
 # ------------------------------------------------------------------
 def _languages_in_use():
 	langs = {"en", "ar", frappe.db.get_single_value("System Settings", "language") or "en"}
@@ -141,8 +193,20 @@ def _languages_in_use():
 	return sorted(l for l in langs if frappe.db.exists("Language", l))
 
 
-def _source_messages(source_name):
-	"""(msgid, context) pairs from every installed app's catalog that mention the source name."""
+def _replacements(brand):
+	"""(source, english, arabic) for every installed app that has text to replace.
+
+	Longest source first, so "Frappe HR" is handled before any shorter name.
+	"""
+	pairs = []
+	for entry in installed_brand_apps(brand).values():
+		if entry.get("source_name"):
+			pairs.append((entry["source_name"], entry["brand_name"], entry["brand_name_ar"]))
+	return sorted(pairs, key=lambda p: len(p[0]), reverse=True)
+
+
+def _source_messages(sources):
+	"""(msgid, context) pairs from every installed app's catalog that mention any source name."""
 	from babel.messages.pofile import read_po
 
 	found = set()
@@ -158,40 +222,75 @@ def _source_messages(source_name):
 			msgid = message.id
 			if isinstance(msgid, tuple | list):  # plural forms
 				msgid = msgid[0]
-			if msgid and source_name in msgid:
+			if msgid and any(source in msgid for source in sources):
 				found.add((msgid, message.context or ""))
-	# The bare name is always covered, even if no catalog lists it.
-	found.add((source_name, ""))
+	# Labels that live in shipped records rather than in code (onboarding titles,
+	# workspace names ...). They are shown through the translator too.
+	for doctype, fields in DB_LABELS.items():
+		if not frappe.db.exists("DocType", doctype):
+			continue
+		meta_fields = {df.fieldname for df in frappe.get_meta(doctype).fields}
+		for field in (f for f in fields if f in meta_fields):
+			for value in frappe.get_all(doctype, pluck=field, distinct=True):
+				if value and any(source in value for source in sources):
+					found.add((value, ""))
+
+	# The bare names are always covered, even if no catalog lists them.
+	found.update((source, "") for source in sources)
 	return found
+
+
+DB_LABELS = {
+	"Module Onboarding": ["title", "subtitle", "success_message"],
+	"Onboarding Step": ["title", "description"],
+	"Workspace": ["title", "label"],
+	"Workspace Sidebar": ["title"],
+}
+
+
+def _rebrand_text(text, replacements, arabic):
+	"""Replace each source name once, without touching names already inserted."""
+	tokens = {}
+	for i, (source, english, arabic_name) in enumerate(replacements):
+		if source in text:
+			token = f"\x00{i}\x00"
+			text = text.replace(source, token)
+			tokens[token] = arabic_name if arabic else english
+	for token, value in tokens.items():
+		text = text.replace(token, value)
+	return text
 
 
 def sync_translations(brand=None):
 	from frappe.translate import get_translations_from_apps
 
 	brand = brand or get_brand()
-	source = brand.source_name
-	messages = _source_messages(source)
+	replacements = _replacements(brand)
+	sources = [source for source, _en, _ar in replacements]
+	messages = _source_messages(sources) if sources else set()
 
 	managed = set(_get_json("managed_translations", default=[]))
 	keep = set()
 
 	for lang in _languages_in_use():
-		target_name = brand.brand_name_ar if is_arabic(lang) else brand.brand_name
+		arabic = is_arabic(lang)
 		app_translations = get_translations_from_apps(lang)
 
 		for msgid, context in messages:
 			key = f"{msgid}:{context}" if context else msgid
 			translated = app_translations.get(key) or app_translations.get(msgid)
-			base = translated or msgid
-			# A sentence with no translation in this language stays English,
-			# so it gets the English brand name.
-			name_here = target_name if (translated or msgid == source) else brand.brand_name
-			if msgid == source:
-				text = target_name
-			elif source in base:
-				text = base.replace(source, name_here)
+			if msgid in sources:
+				# The bare product name: always the brand name of this language.
+				text = _rebrand_text(msgid, replacements, arabic)
+			elif translated:
+				text = _rebrand_text(translated, replacements, arabic)
 			else:
-				continue  # already translated without the old name
+				# No translation in this language: the sentence stays English,
+				# so it gets the English brand name.
+				text = _rebrand_text(msgid, replacements, False)
+
+			if text == (translated or msgid):
+				continue  # already translated without the old names
 
 			name = _upsert_translation(lang, msgid, context, text, managed)
 			if name:

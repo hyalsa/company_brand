@@ -1,0 +1,78 @@
+/*
+ * Nazim (ناظم) accent for Frappe single-page apps (Frappe HR mobile, CRM,
+ * Helpdesk, ...) built with frappe-ui.
+ *
+ * Same rules as nazim_theme.css: white stays the base, navy #0d3c5c is the accent,
+ * nothing is hidden, status colours (red / green / orange) are left alone.
+ *
+ * frappe-ui paints its default "solid" button and checked switch with
+ * bg-surface-gray-10 (newer apps, e.g. CRM) or bg-surface-gray-7 (older apps,
+ * e.g. Frappe HR mobile). Only <button> elements carrying those classes are
+ * recoloured, so badges, avatars and other dark surfaces keep their colours.
+ * If a future frappe-ui renames these classes, the buttons simply fall back
+ * to the original black.
+ */
+
+:root,
+[data-theme="light"] {
+	--nazim-accent: #0d3c5c;
+	--nazim-accent-hover: #174f76;
+	--nazim-accent-active: #0a304a;
+	--nazim-accent-fg: #ffffff;
+}
+
+[data-theme="dark"] {
+	--nazim-accent: #2f6f9c;
+	--nazim-accent-hover: #3b80b0;
+	--nazim-accent-active: #285f86;
+	--nazim-accent-fg: #ffffff;
+}
+
+/* Brand line at the very top (decorative, click-through) */
+body::before {
+	content: "";
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 2px;
+	background: var(--nazim-accent);
+	z-index: 2147483000;
+	pointer-events: none;
+}
+
+@media print {
+	body::before {
+		content: none;
+	}
+}
+
+/* Solid default buttons and checked switches */
+button.bg-surface-gray-10:not(:disabled),
+button.bg-surface-gray-7:not(:disabled) {
+	background-color: var(--nazim-accent);
+	color: var(--nazim-accent-fg);
+}
+
+button.bg-surface-gray-10:not(:disabled):hover,
+button.bg-surface-gray-7:not(:disabled):hover {
+	background-color: var(--nazim-accent-hover);
+}
+
+button.bg-surface-gray-10:not(:disabled):active,
+button.bg-surface-gray-7:not(:disabled):active {
+	background-color: var(--nazim-accent-active);
+}
+
+/* Checked checkboxes and radios (Tailwind forms paint them with currentColor) */
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+	color: var(--nazim-accent);
+	accent-color: var(--nazim-accent);
+}
+
+/* Keyboard focus ring */
+button:focus-visible,
+a:focus-visible {
+	outline-color: var(--nazim-accent);
+}

@@ -27,9 +27,13 @@ website_context = {
 update_website_context = ["company_brand.branding.update_website_context"]
 
 # ------------------------------------------------------------------
-# Desk: app name and logo on the apps screen, dock and app switcher
+# Desk: app names and icons on the apps screen, dock and app switcher
 # ------------------------------------------------------------------
 boot_session = "company_brand.branding.boot_session"
+
+# Single-page apps (Frappe HR mobile at /hrms, CRM at /crm, Helpdesk ...):
+# swap tab title / home-screen name / icons in their HTML shell and link the theme.
+after_request = ["company_brand.branding.after_request"]
 
 override_whitelisted_methods = {
 	"frappe.apps.get_apps": "company_brand.branding.get_apps",

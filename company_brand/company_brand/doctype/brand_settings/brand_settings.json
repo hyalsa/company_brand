@@ -6,7 +6,7 @@
  "engine": "InnoDB",
  "issingle": 1,
  "links": [],
- "modified": "2026-12-03 00:00:00.000000",
+ "modified": "2026-12-03 02:00:00.000000",
  "modified_by": "Administrator",
  "module": "Company Brand",
  "name": "Brand Settings",
@@ -22,9 +22,12 @@
   "logo",
   "column_break_logo",
   "favicon",
+  "apps_section",
+  "apps",
   "system_section",
   "previous_settings",
-  "managed_translations"
+  "managed_translations",
+  "seeded_apps"
  ],
  "fields": [
   {
@@ -87,6 +90,18 @@
    "description": "Browser tab icon. Leave empty to use the logo."
   },
   {
+   "fieldname": "apps_section",
+   "fieldtype": "Section Break",
+   "label": "Other Apps",
+   "description": "Each installed app in this table gets a name and icon under the brand. Apps that are not installed are ignored."
+  },
+  {
+   "fieldname": "apps",
+   "fieldtype": "Table",
+   "label": "Apps",
+   "options": "Brand App"
+  },
+  {
    "fieldname": "system_section",
    "fieldtype": "Section Break",
    "label": "Managed by the app",
@@ -103,6 +118,13 @@
    "fieldname": "managed_translations",
    "fieldtype": "Code",
    "label": "Translations Created by the App",
+   "options": "JSON",
+   "read_only": 1
+  },
+  {
+   "fieldname": "seeded_apps",
+   "fieldtype": "Code",
+   "label": "Default App Rows Added",
    "options": "JSON",
    "read_only": 1
   }

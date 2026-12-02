@@ -16,3 +16,13 @@ Brand name must be different from the name it replaces.,يجب أن يختلف �
 Brand updated. Reloading…,تم تحديث الهوية. جارٍ إعادة التحميل…
 Brand Identity,هوية النظام
 Brand Logo,شعار النظام
+Other Apps,التطبيقات الأخرى
+Each installed app in this table gets a name and icon under the brand. Apps that are not installed are ignored.,كل تطبيق مثبّت في هذا الجدول يأخذ اسمًا وأيقونة تحت هوية النظام. التطبيقات غير المثبتة لا تتأثر.
+"Technical app name, e.g. hrms, crm, helpdesk.",الاسم التقني للتطبيق، مثل hrms أو crm أو helpdesk.
+Name (English),الاسم (إنجليزي)
+Name (Arabic),الاسم (عربي)
+Text to Replace,النص المراد استبداله
+"Product name to replace inside interface text, e.g. Frappe HR. Leave empty to only rename the app icon.",اسم المنتج المراد استبداله داخل نصوص الواجهة، مثل Frappe HR. اتركه فارغًا لتغيير اسم الأيقونة فقط.
+Square icon. Leave empty to use the built-in Nazim icon for this app.,أيقونة مربعة. اتركها فارغة لاستخدام أيقونة ناظم المدمجة لهذا التطبيق.
+Row {0}: app {1} is listed twice.,الصف {0}: التطبيق {1} مكرر.
+Default App Rows Added,صفوف التطبيقات الافتراضية المضافة
