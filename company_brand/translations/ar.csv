@@ -1,0 +1,18 @@
+Company Brand,هوية الشركة
+Brand Settings,إعدادات الهوية
+Enable Brand,تفعيل الهوية
+"Untick to bring back the original names, logos and settings.",ألغِ التحديد لإرجاع الأسماء والشعارات والإعدادات الأصلية.
+Brand Name (English),اسم النظام (إنجليزي)
+Brand Name (Arabic),اسم النظام (عربي)
+Name to Replace,الاسم المراد استبداله
+Every place this name appears in the interface shows the brand name instead.,أينما ظهر هذا الاسم في الواجهة يظهر اسم النظام بدلًا منه.
+Logo (square),الشعار (مربع)
+"Square logo, SVG or PNG (at least 128×128). Leave empty to use the built-in temporary logo.",شعار مربع بصيغة SVG أو PNG (128×128 على الأقل). اتركه فارغًا لاستخدام الشعار المؤقت المدمج.
+Browser tab icon. Leave empty to use the logo.,أيقونة تبويب المتصفح. اتركها فارغة لاستخدام الشعار.
+Managed by the app,يديرها التطبيق
+Original Settings (restored on disable / uninstall),الإعدادات الأصلية (تُستعاد عند التعطيل أو الإزالة)
+Translations Created by the App,الترجمات التي أنشأها التطبيق
+Brand name must be different from the name it replaces.,يجب أن يختلف اسم النظام عن الاسم الذي يستبدله.
+Brand updated. Reloading…,تم تحديث الهوية. جارٍ إعادة التحميل…
+Brand Identity,هوية النظام
+Brand Logo,شعار النظام

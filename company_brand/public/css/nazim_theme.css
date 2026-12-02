@@ -1,0 +1,192 @@
+/*
+ * Nazim (ناظم) theme for Frappe v16 desk, website and login.
+ *
+ * White stays the base of every surface. The brand navy (#0d3c5c) is used as an
+ * accent only: solid buttons, the active item in the sidebar and dock, active
+ * tabs, checkboxes, focus rings and a thin line at the top of the page.
+ *
+ * Rules for this file (keep them when editing):
+ *   - Re-colour design tokens (CSS variables) instead of restyling components.
+ *   - Never hide anything (no display:none / visibility:hidden / opacity:0).
+ *   - Leave status colours (red / green / orange indicators, danger buttons) alone.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Brand palette                                                       */
+/* ------------------------------------------------------------------ */
+:root,
+[data-theme="light"] {
+	--nazim-50: #f1f6f9;
+	--nazim-100: #e2ecf3;
+	--nazim-200: #c5d9e7;
+	--nazim-300: #93b6cf;
+	--nazim-500: #2d6a93;
+	--nazim-600: #174f76;
+	--nazim-700: #0d3c5c; /* brand */
+	--nazim-800: #0a304a;
+	--nazim-900: #072438;
+
+	--nazim-accent: var(--nazim-700);
+	--nazim-accent-hover: var(--nazim-600);
+	--nazim-accent-active: var(--nazim-800);
+	--nazim-accent-fg: #ffffff;
+	--nazim-tint: var(--nazim-50);
+	--nazim-tint-strong: var(--nazim-100);
+	--nazim-ring: rgba(13, 60, 92, 0.28);
+
+	/* Frappe tokens that carry the "primary" colour */
+	--primary: var(--nazim-accent);
+	--primary-color: var(--nazim-accent);
+	--brand-color: var(--nazim-accent);
+	--btn-primary: var(--nazim-accent);
+	--progress-bar-bg: var(--nazim-accent);
+	--date-active-bg: var(--nazim-accent);
+	--date-active-text: var(--nazim-accent-fg);
+	--checkbox-color: var(--nazim-accent);
+
+	/* focus rings */
+	--focus-default: 0 0 0 2px var(--nazim-ring);
+	--focus-outline-default: 2px solid var(--nazim-ring);
+}
+
+[data-theme="dark"] {
+	--nazim-accent: #2f6f9c;
+	--nazim-accent-hover: #3b80b0;
+	--nazim-accent-active: #285f86;
+	--nazim-accent-fg: #ffffff;
+	--nazim-tint: rgba(47, 111, 156, 0.16);
+	--nazim-tint-strong: rgba(47, 111, 156, 0.26);
+	--nazim-ring: rgba(91, 151, 196, 0.45);
+
+	--primary: var(--nazim-accent);
+	--primary-color: var(--nazim-accent);
+	--brand-color: var(--nazim-accent);
+	--btn-primary: var(--nazim-accent);
+	--progress-bar-bg: var(--nazim-accent);
+	--date-active-bg: var(--nazim-accent);
+	--date-active-text: var(--nazim-accent-fg);
+	--checkbox-gradient: linear-gradient(180deg, var(--nazim-accent) -124.51%, var(--nazim-accent) 100%);
+
+	--focus-default: 0 0 0 2px var(--nazim-ring);
+	--focus-outline-default: 2px solid var(--nazim-ring);
+}
+
+/* ------------------------------------------------------------------ */
+/* Brand line at the very top of every page (decorative, click-through) */
+/* ------------------------------------------------------------------ */
+body::before {
+	content: "";
+	position: fixed;
+	top: 0;
+	inset-inline: 0;
+	height: 2px;
+	background: var(--nazim-accent);
+	z-index: 1100;
+	pointer-events: none;
+}
+
+@media print {
+	body::before {
+		content: none;
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                             */
+/* ------------------------------------------------------------------ */
+
+/* Espresso buttons, default (gray) theme only: red/green etc. keep their colours. */
+.es-button:not([data-theme]),
+.es-button[data-theme="gray"] {
+	--bt-solid-bg: var(--nazim-accent);
+	--bt-solid-bg-hover: var(--nazim-accent-hover);
+	--bt-solid-bg-active: var(--nazim-accent-active);
+	--bt-solid-fg: var(--nazim-accent-fg);
+}
+
+/* Bootstrap primary buttons (desk forms, dialogs, website) */
+.btn.btn-primary {
+	color: var(--nazim-accent-fg);
+	border-color: transparent;
+}
+
+.btn.btn-primary:hover,
+.btn.btn-primary:focus {
+	background-color: var(--nazim-accent-hover);
+	color: var(--nazim-accent-fg);
+}
+
+.btn.btn-primary:active {
+	background-color: var(--nazim-accent-active) !important;
+	color: var(--nazim-accent-fg) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar and dock: the item you are on                               */
+/* ------------------------------------------------------------------ */
+.standard-sidebar-item.active-sidebar,
+.active-sidebar {
+	background: var(--nazim-tint);
+	box-shadow: inset 3px 0 0 var(--nazim-accent);
+}
+
+[dir="rtl"] .standard-sidebar-item.active-sidebar,
+[dir="rtl"] .active-sidebar {
+	box-shadow: inset -3px 0 0 var(--nazim-accent);
+}
+
+.standard-sidebar-item.active-sidebar .item-anchor,
+.active-sidebar .item-anchor {
+	color: var(--nazim-accent);
+}
+
+body .dock {
+	--dock-ink-active: var(--nazim-accent);
+}
+
+body .dock .dock-item.active {
+	background: var(--nazim-tint-strong);
+	box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tabs                                                                */
+/* ------------------------------------------------------------------ */
+.form-tabs-list .form-tabs .nav-item .nav-link.active {
+	border-bottom-color: var(--nazim-accent);
+	color: var(--nazim-accent);
+}
+
+.es-tabs__indicator {
+	background: var(--nazim-accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Switches and progress                                               */
+/* ------------------------------------------------------------------ */
+.switch-control .input-area:has(input:checked) ~ .switch-visual {
+	background-color: var(--nazim-accent);
+}
+
+.switch-control:hover .input-area:has(input:checked) ~ .switch-visual {
+	background-color: var(--nazim-accent-hover);
+}
+
+/* ------------------------------------------------------------------ */
+/* Text links inside content (not buttons, not navigation)            */
+/* ------------------------------------------------------------------ */
+.ql-editor a,
+.frappe-control[data-fieldtype="Text Editor"] a,
+.web-page-content a:not(.btn),
+.from-markdown a:not(.btn) {
+	color: var(--nazim-accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Login and other website cards                                       */
+/* ------------------------------------------------------------------ */
+.page-card .page-card-head .app-logo {
+	width: 48px;
+	height: 48px;
+	border-radius: 12px;
+}
