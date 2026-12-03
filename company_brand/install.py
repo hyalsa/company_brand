@@ -51,6 +51,25 @@ def before_uninstall():
 	remove_brand()
 
 
+def on_language_change(doc, method=None):
+	"""A user (or the system) switched to a language that has no brand strings yet."""
+	if frappe.flags.in_install or frappe.flags.in_migrate or frappe.flags.in_uninstall:
+		return
+	lang = doc.get("language")
+	if not lang or not doc.has_value_changed("language"):
+		return
+	try:
+		if not get_brand().enabled:
+			return
+		managed = _get_json("managed_translations", default=[])
+		if managed and frappe.db.exists("Translation", {"language": lang, "name": ("in", managed)}):
+			return
+		frappe.enqueue("company_brand.install.sync_translations", queue="short", enqueue_after_commit=True)
+	except Exception:
+		# Never block saving a user or the system settings because of branding.
+		frappe.log_error(title="company_brand: language sync skipped")
+
+
 # ------------------------------------------------------------------
 # Apply / remove
 # ------------------------------------------------------------------
@@ -113,33 +132,41 @@ def apply_brand():
 	system_lang = frappe.db.get_single_value("System Settings", "language") or "en"
 	label = name_for(system_lang, brand)
 
-	_set_setting("Navbar Settings", "app_logo", brand.mark)
-	_set_setting("Website Settings", "app_name", label)
-	_set_setting("System Settings", "app_name", label)
-	_set_setting("System Settings", "disable_standard_email_footer", 1, also_default=True)
+	wanted = [
+		("Navbar Settings", "app_logo", brand.mark, False),
+		("Website Settings", "app_name", label, False),
+		("System Settings", "app_name", label, False),
+		("System Settings", "disable_standard_email_footer", 1, True),
+	]
 
 	# Frappe CRM has its own official branding settings.
 	crm = installed_brand_apps(brand).get("crm")
 	if crm and frappe.db.exists("DocType", "FCRM Settings"):
 		crm_icon = crm["mark"] if crm["mark"].startswith(("/files/", "http")) else default_icon("crm")
-		_set_setting("FCRM Settings", "brand_name", app_label(crm, system_lang))
-		_set_setting("FCRM Settings", "brand_logo", crm_icon)
-		_set_setting("FCRM Settings", "favicon", default_icon("crm", 180) if crm_icon.endswith(".svg") else crm_icon)
+		crm_favicon = default_icon("crm", 180) if crm_icon.endswith(".svg") else crm_icon
+		wanted += [
+			("FCRM Settings", "brand_name", app_label(crm, system_lang), False),
+			("FCRM Settings", "brand_logo", crm_icon, False),
+			("FCRM Settings", "favicon", crm_favicon, False),
+		]
+
+	for doctype, field, value, also_default in wanted:
+		_set_setting(doctype, field, value, also_default)
+
+	# Settings the brand no longer manages (e.g. the CRM row was removed): put them back.
+	backup = _get_json("previous_settings")
+	keep = {f"{doctype}|{field}" for doctype, field, _value, _default in wanted}
+	for key in [k for k in backup if k not in keep]:
+		_restore_setting(key, backup.pop(key))
+	_set_json("previous_settings", backup)
 
 	sync_translations(brand)
 	_clear_caches()
 
 
 def remove_brand():
-	backup = _get_json("previous_settings")
-	for key, entry in backup.items():
-		doctype, field = key.split("|", 1)
-		current = frappe.db.get_single_value(doctype, field)
-		# Restore only if nobody changed the value after we set it.
-		if str(current or "") == str(entry.get("ours") or ""):
-			frappe.db.set_single_value(doctype, field, entry.get("previous"))
-			if entry.get("default"):
-				frappe.db.set_default(field, entry.get("previous"))
+	for key, entry in _get_json("previous_settings").items():
+		_restore_setting(key, entry)
 	_set_json("previous_settings", {})
 
 	for name in _get_json("managed_translations", default=[]):
@@ -150,6 +177,18 @@ def remove_brand():
 	_clear_caches()
 
 
+def _restore_setting(key, entry):
+	doctype, field = key.split("|", 1)
+	if not frappe.db.exists("DocType", doctype):
+		return
+	current = frappe.db.get_single_value(doctype, field)
+	# Restore only if nobody changed the value after the brand set it.
+	if str(current or "") == str(entry.get("ours") or ""):
+		frappe.db.set_single_value(doctype, field, entry.get("previous"))
+		if entry.get("default"):
+			frappe.db.set_default(field, entry.get("previous"))
+
+
 # ------------------------------------------------------------------
 # Settings with backup
 # ------------------------------------------------------------------
@@ -157,10 +196,15 @@ def _set_setting(doctype, field, value, also_default=False):
 	backup = _get_json("previous_settings")
 	key = f"{doctype}|{field}"
 	current = frappe.db.get_single_value(doctype, field)
+	entry = backup.get(key)
 
-	if key not in backup:
-		backup[key] = {"previous": current, "default": also_default}
-	backup[key]["ours"] = value
+	# Someone changed this setting by hand after the brand set it: their value stays.
+	if entry and str(current or "") != str(entry.get("ours") or ""):
+		return
+
+	if not entry:
+		entry = backup[key] = {"previous": current, "default": also_default}
+	entry["ours"] = value
 	_set_json("previous_settings", backup)
 
 	if str(current or "") != str(value):

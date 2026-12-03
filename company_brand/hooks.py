@@ -39,6 +39,12 @@ override_whitelisted_methods = {
 	"frappe.apps.get_apps": "company_brand.branding.get_apps",
 }
 
+# Brand strings for a language are created the first time someone uses it.
+doc_events = {
+	"User": {"on_update": "company_brand.install.on_language_change"},
+	"System Settings": {"on_update": "company_brand.install.on_language_change"},
+}
+
 # ------------------------------------------------------------------
 # Install / migrate / uninstall
 # ------------------------------------------------------------------
