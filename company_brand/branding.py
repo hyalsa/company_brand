@@ -9,6 +9,8 @@ import re
 
 import frappe
 
+from company_brand.health import guard
+
 ASSETS = "/assets/company_brand/images"
 
 # Main system (ERPNext) defaults.
@@ -22,6 +24,11 @@ DEFAULTS = frappe._dict(
 	favicon=f"{ASSETS}/nazim-logo.webp",
 	logo_en=f"{ASSETS}/nazim-logo.webp",
 	logo_ar=f"{ASSETS}/nazim-logo.webp",
+	# The ERP app's own tile (apps screen, dock, desktop): an icon, not the logo,
+	# and a name that says it is the ERP.
+	app_label="Nazim ERP",
+	app_label_ar="ناظم ERP",
+	app_icon=f"{ASSETS}/nazim-erpnext.svg",
 )
 
 # Other Frappe apps: default names, the product name to replace in UI text,
@@ -101,6 +108,8 @@ def get_brand() -> frappe._dict:
 			brand.brand_name = (doc.brand_name or "").strip() or DEFAULTS.brand_name
 			brand.brand_name_ar = (doc.brand_name_ar or "").strip() or brand.brand_name
 			brand.source_name = (doc.source_name or "").strip() or DEFAULTS.source_name
+			brand.app_label = (doc.get("app_label") or "").strip() or DEFAULTS.app_label
+			brand.app_label_ar = (doc.get("app_label_ar") or "").strip() or DEFAULTS.app_label_ar
 			# The main Nazim logo is bundled and fixed; other app icons remain configurable.
 
 		apps = {
@@ -108,7 +117,10 @@ def get_brand() -> frappe._dict:
 				"brand_name": brand.brand_name,
 				"brand_name_ar": brand.brand_name_ar,
 				"source_name": brand.source_name,
-				"mark": brand.mark,
+				# Tile name and icon differ from the system name and logo.
+				"label": brand.app_label,
+				"label_ar": brand.app_label_ar,
+				"mark": brand.app_icon,
 				"spa": [],
 			}
 		}
@@ -148,7 +160,10 @@ def name_for(lang: str | None = None, brand: frappe._dict | None = None) -> str:
 
 
 def app_label(entry: dict, lang: str | None = None) -> str:
-	return entry["brand_name_ar"] if is_arabic(lang or current_lang()) else entry["brand_name"]
+	"""Name on the app's tile. The ERP has its own ("Nazim ERP"); other apps use their brand name."""
+	if is_arabic(lang or current_lang()):
+		return entry.get("label_ar") or entry["brand_name_ar"]
+	return entry.get("label") or entry["brand_name"]
 
 
 def installed_brand_apps(brand=None) -> dict:
@@ -168,10 +183,12 @@ def _match(app_name: str | None, title: str | None, brand) -> dict | None:
 # ------------------------------------------------------------------
 # Hooks
 # ------------------------------------------------------------------
+@guard("boot_session")
 def boot_session(bootinfo):
 	"""Rename the apps and swap their icons in the desk boot data.
 
 	`app_data` feeds the apps screen, the dock's app tile and the app switcher.
+	`desktop_icons` feeds the "Desktop Icons" layout (Desktop Settings).
 	"""
 	brand = get_brand()
 	if not brand.enabled:
@@ -184,6 +201,14 @@ def boot_session(bootinfo):
 			app["app_title"] = app_label(entry, lang)
 			app["app_logo_url"] = entry["mark"]
 
+	_brand_desktop_icons(bootinfo, brand)
+
+	# The bare product name labels the ERP's own tile and folder on the desk
+	# (apps screen, "Desktop Icons" layout): show the ERP app name there.
+	messages = bootinfo.get("__messages")
+	if isinstance(messages, dict) and brand.source_name:
+		messages[brand.source_name] = app_label(brand.apps[DEFAULTS.source_app], lang)
+
 	bootinfo["company_brand"] = {
 		"name": name_for(lang, brand),
 		"mark": brand.mark,
@@ -191,6 +216,30 @@ def boot_session(bootinfo):
 	}
 
 
+def _brand_desktop_icons(bootinfo, brand):
+	"""App folders in the "Desktop Icons" layout show our icon instead of the app's own.
+
+	The tile draws the app's bundled icon when one is listed in `desktop_icon_urls`,
+	otherwise `logo_url`; so the app's entry is dropped from that list and the
+	icon set as `logo_url`. Labels are untouched (they are used as keys) and are
+	renamed through the translations like everything else.
+	"""
+	icons = bootinfo.get("desktop_icons") or []
+	urls = bootinfo.get("desktop_icon_urls") or {}
+	for icon in icons:
+		if icon.get("icon_type") != "App":
+			continue
+		entry = brand.apps.get(icon.get("app"))
+		if not entry:
+			continue
+		icon["logo_url"] = entry["mark"]
+		own = f"/{frappe.scrub(icon.get('label') or '')}.svg"
+		for variant, paths in (urls.get(icon.get("app")) or {}).items():
+			if isinstance(paths, list):
+				urls[icon["app"]][variant] = [p for p in paths if not p.endswith(own)]
+
+
+@guard("update_website_context")
 def update_website_context(context):
 	"""Use the fixed Nazim favicon and splash while branding is enabled."""
 	brand = get_brand()
@@ -201,7 +250,14 @@ def update_website_context(context):
 	context["splash_image"] = brand.mark
 
 
+def _core_apps(*args, **kwargs):
+	from frappe.apps import get_apps as core_get_apps
+
+	return core_get_apps()
+
+
 @frappe.whitelist()
+@guard("get_apps", fallback=_core_apps)
 def get_apps():
 	"""Same as frappe.apps.get_apps, with the apps renamed and re-iconed."""
 	from frappe.apps import get_apps as core_get_apps
@@ -241,6 +297,7 @@ def _spa_app_for_path(path: str, brand) -> tuple[str, dict] | tuple[None, None]:
 	return None, None
 
 
+@guard("after_request")
 def after_request(response, request):
 	try:
 		if request.method != "GET" or response.status_code != 200:

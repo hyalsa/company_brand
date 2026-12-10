@@ -15,6 +15,7 @@ import os
 
 import frappe
 
+from company_brand.health import guard
 from company_brand.branding import (
 	DEFAULTS,
 	KNOWN_APPS,
@@ -38,6 +39,7 @@ def after_install():
 	apply_brand()
 
 
+@guard("after_migrate")
 def after_migrate():
 	# Runs after every `bench migrate` / `bench update`, so strings added by a
 	# newer ERPNext / Frappe version get the brand name too.
@@ -51,6 +53,7 @@ def before_uninstall():
 	remove_brand()
 
 
+@guard("language_change")
 def on_language_change(doc, method=None):
 	"""A user (or the system) switched to a language that has no brand strings yet."""
 	if frappe.flags.in_install or frappe.flags.in_migrate or frappe.flags.in_uninstall:

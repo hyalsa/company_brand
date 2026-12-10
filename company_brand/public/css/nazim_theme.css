@@ -1,8 +1,8 @@
 /*
  * Nazim (ناظم) theme for Frappe v16 desk, website and login.
  *
- * Tech light variant: pale blue-gray surfaces, cobalt accents and small static
- * gradients inspired by the Nazim logo. No animation, blur or external assets.
+ * Glass variant: a soft blue backdrop from the Nazim logo behind frosted panels.
+ * No animation, no images, no libraries. Blur only on small overlapping layers.
  * Native layout, status colours and light/dark theme selection stay intact.
  *
  * Rules for this file (keep them when editing):
@@ -38,9 +38,6 @@
 	--nazim-panel: #ffffff;
 	--nazim-shadow: 0 3px 12px rgba(16, 24, 32, 0.06);
 	--nazim-button-gradient: linear-gradient(160deg, #1951fc 0%, #0b2cb1 100%);
-	--nazim-nav-gradient: linear-gradient(100deg, rgba(184, 208, 222, 0.19), transparent 75%);
-	--nazim-login-bg: radial-gradient(ellipse at 12% 16%, #cbe9fd 0%, transparent 55%),
-		linear-gradient(140deg, #f0f5f7, #e4eef5);
 
 	/* Frappe tokens that carry the "primary" colour */
 	--primary: var(--nazim-accent);
@@ -70,9 +67,6 @@
 	--nazim-panel: #182532;
 	--nazim-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
 	--nazim-button-gradient: linear-gradient(160deg, #2459d5 0%, #0b2cb1 100%);
-	--nazim-nav-gradient: linear-gradient(100deg, rgba(115, 148, 172, 0.12), transparent 75%);
-	--nazim-login-bg: radial-gradient(ellipse at 12% 16%, #354b60 0%, transparent 55%),
-		linear-gradient(140deg, #101820, #101f30);
 
 	--primary: var(--nazim-accent);
 	--primary-color: var(--nazim-accent);
@@ -201,9 +195,10 @@ body .dock .dock-item.active {
 /* ------------------------------------------------------------------ */
 /* Login and other website cards                                       */
 /* ------------------------------------------------------------------ */
-.page-card .page-card-head .app-logo {
-	width: 80px;
-	height: 80px;
+.page-card .page-card-head img.app-logo {
+	width: auto;
+	height: 64px;
+	max-height: 64px; /* Frappe's login page caps it at 32px */
 	max-width: 100%;
 	object-fit: contain;
 }
@@ -218,39 +213,171 @@ img[src*="/company_brand/images/nazim-logo.webp"] {
 	object-fit: contain;
 }
 
-/* Tech light: decorative, static CSS only. No layout changes or blur. */
+/* ================================================================== */
+/* Glass                                                               */
+/*                                                                     */
+/* A soft blue backdrop (like the Nazim logo) behind frosted panels.   */
+/*                                                                     */
+/* Performance rules:                                                  */
+/*   - The backdrop is one fixed layer painted once; it never repaints */
+/*     on scroll.                                                      */
+/*   - Large panels (sidebar, page) are translucent only. They sit on  */
+/*     a smooth gradient, so a blur there would cost GPU time and look */
+/*     the same.                                                       */
+/*   - Real blur (backdrop-filter) is used only where content scrolls  */
+/*     underneath: the sticky page header and dialogs.                 */
+/*   - Turned off for print, high-contrast mode, "reduce transparency" */
+/*     and browsers without backdrop-filter (they get solid panels).   */
+/* ================================================================== */
+:root,
+[data-theme="light"] {
+	--glass-backdrop:
+		radial-gradient(55% 65% at 6% 8%, #0b2cb1 0%, rgba(11, 44, 177, 0) 70%),
+		radial-gradient(45% 55% at 32% 48%, #1951fc 0%, rgba(25, 81, 252, 0) 70%),
+		radial-gradient(45% 50% at 88% 14%, #9db9f7 0%, rgba(157, 185, 247, 0) 70%),
+		radial-gradient(55% 55% at 78% 92%, #dcdde6 0%, rgba(220, 221, 230, 0) 70%),
+		linear-gradient(135deg, #1b47c9 0%, #6d8fdc 48%, #cdd4e3 100%);
+	--glass-base: #c9d4ec;
+	--glass-rail: rgba(255, 255, 255, 0.6);
+	--glass-panel: rgba(255, 255, 255, 0.86);
+	--glass-head: rgba(255, 255, 255, 0.72);
+	--glass-card: rgba(255, 255, 255, 0.78);
+	--glass-edge: rgba(255, 255, 255, 0.55);
+	--glass-line: rgba(16, 24, 32, 0.08);
+	--glass-shadow: 0 8px 32px rgba(3, 25, 91, 0.18);
+	--glass-blur: saturate(160%) blur(14px);
+}
+
+[data-theme="dark"] {
+	--glass-backdrop:
+		radial-gradient(55% 65% at 6% 8%, #03195b 0%, rgba(3, 25, 91, 0) 70%),
+		radial-gradient(45% 55% at 32% 48%, #0b2cb1 0%, rgba(11, 44, 177, 0) 70%),
+		radial-gradient(45% 50% at 88% 14%, #1d3570 0%, rgba(29, 53, 112, 0) 70%),
+		radial-gradient(55% 55% at 78% 92%, #23293a 0%, rgba(35, 41, 58, 0) 70%),
+		linear-gradient(135deg, #061235 0%, #101c3a 50%, #151a24 100%);
+	--glass-base: #0c1428;
+	--glass-rail: rgba(14, 20, 32, 0.58);
+	--glass-panel: rgba(17, 21, 28, 0.86);
+	--glass-head: rgba(17, 21, 28, 0.72);
+	--glass-card: rgba(17, 21, 28, 0.78);
+	--glass-edge: rgba(255, 255, 255, 0.08);
+	--glass-line: rgba(255, 255, 255, 0.08);
+	--glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+@media screen and (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+	/* The backdrop: one fixed layer behind everything. */
+	html {
+		background-color: var(--glass-base);
+	}
+
+	/* "html body" outranks the plain "body" rule some page bundles load after this file. */
+	html body {
+		background-color: transparent;
+	}
+
+	body::after {
+		content: "";
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		background: var(--glass-backdrop);
+		pointer-events: none;
+	}
+
+	/* ---------------- Desk ---------------- */
+
+	/* App dock and module sidebar: translucent rails. */
+	.dock,
+	.body-sidebar {
+		background-color: var(--glass-rail);
+		border-color: var(--glass-edge);
+	}
+
+	/* The page: a frosted sheet with rounded corners. */
+	.main-section > #body > .page-container {
+		background-color: var(--glass-panel);
+		border: 1px solid var(--glass-edge);
+		border-radius: 16px;
+		box-shadow: var(--glass-shadow);
+		margin: 8px;
+		margin-inline-start: 0;
+		min-height: calc(100vh - 16px);
+		overflow: clip;
+	}
+
+	/* Inner areas that paint their own white take the sheet's colour instead. */
+	.page-container .page-form,
+	.page-container .page-head {
+		background-color: transparent;
+	}
+
+	/* Sticky header: real blur, because rows scroll underneath it. */
+	.page-container .page-head {
+		background-color: var(--glass-head);
+		-webkit-backdrop-filter: var(--glass-blur);
+		backdrop-filter: var(--glass-blur);
+		border-bottom-color: var(--glass-line);
+	}
+
+	/* Workspace / dashboard widgets: lighter cards on the sheet. */
+	.layout-main-section .widget {
+		background-color: var(--glass-card);
+		border-color: var(--glass-edge);
+	}
+
+	/* Dialogs: frosted, readable. */
+	.modal-content {
+		background-color: var(--glass-panel);
+		-webkit-backdrop-filter: var(--glass-blur);
+		backdrop-filter: var(--glass-blur);
+		border: 1px solid var(--glass-edge);
+		box-shadow: var(--glass-shadow);
+	}
+
+	/* ---------------- Login and other website cards ---------------- */
+	.page-card {
+		background-color: var(--glass-card);
+		border: 1px solid var(--glass-edge);
+		border-radius: 20px;
+		box-shadow: var(--glass-shadow);
+	}
+
+	/* Header and footer of website pages sit on the backdrop. */
+	.web-footer,
+	.navbar.navbar-light {
+		background-color: var(--glass-head);
+	}
+}
+
+/* No backdrop-filter support: solid header and dialogs, nothing behind shows through. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.page-container .page-head,
+	.modal-content {
+		background-color: var(--card-bg, #ffffff) !important;
+	}
+}
+
+/* Primary buttons: the logo's gradient (status-coloured buttons are left alone). */
 @media screen and (forced-colors: none) {
 	body::before {
 		background: linear-gradient(90deg, #03195b, #1951fc, #3781fc, #b8d0de);
 	}
 
-	/* Preserve native navbar background and layout; add a faint tint. */
-	.navbar {
-		background-image: var(--nazim-nav-gradient);
-	}
-
-	/* Only the login-style page carrying the application logo. */
-	body:has(.page-card .page-card-head .app-logo) {
-		background-image: var(--nazim-login-bg);
-	}
-
-	.page-card:has(.page-card-head .app-logo) {
-		background-color: var(--nazim-panel);
-		border: 1px solid var(--nazim-edge);
-		border-radius: 12px;
-		box-shadow: var(--nazim-shadow);
-	}
-
-	/* Existing primary controls; disabled and destructive controls are untouched. */
 	.btn.btn-primary:not(:disabled):not(.disabled):not([aria-disabled="true"]):not(.btn-danger):not(.btn-warning):not(.btn-success):not(:hover):not(:active),
 	.es-button[data-variant="solid"]:not([data-theme]):not(:disabled):not([aria-disabled="true"]):not(:hover):not(:active),
 	.es-button[data-variant="solid"][data-theme="gray"]:not(:disabled):not([aria-disabled="true"]):not(:hover):not(:active) {
 		background-image: var(--nazim-button-gradient);
 	}
+}
 
-	/* Small shadows only on existing desk widgets, not on every table row. */
-	.layout-main-section .widget {
-		border-color: var(--nazim-edge);
-		box-shadow: var(--nazim-shadow);
+@media print {
+	html,
+	body {
+		background: #ffffff !important;
+	}
+
+	body::after {
+		content: none;
 	}
 }

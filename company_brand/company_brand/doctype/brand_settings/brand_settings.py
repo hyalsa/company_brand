@@ -11,7 +11,7 @@ class BrandSettings(Document):
 
 		self.logo = DEFAULTS.mark
 		self.favicon = DEFAULTS.favicon
-		for field in ("brand_name", "brand_name_ar", "source_name"):
+		for field in ("brand_name", "brand_name_ar", "source_name", "app_label", "app_label_ar"):
 			self.set(field, (self.get(field) or "").strip())
 		if self.source_name and self.source_name in (self.brand_name, self.brand_name_ar):
 			frappe.throw(frappe._("Brand name must be different from the name it replaces."))

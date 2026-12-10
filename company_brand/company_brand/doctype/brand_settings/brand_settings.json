@@ -6,7 +6,7 @@
  "engine": "InnoDB",
  "issingle": 1,
  "links": [],
- "modified": "2026-12-03 02:00:00.000000",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Company Brand",
  "name": "Brand Settings",
@@ -18,12 +18,18 @@
   "brand_name_ar",
   "column_break_name",
   "source_name",
+  "erp_section",
+  "app_label",
+  "column_break_erp",
+  "app_label_ar",
   "logo_section",
   "logo",
   "column_break_logo",
   "favicon",
   "apps_section",
   "apps",
+  "health_section",
+  "health_html",
   "system_section",
   "previous_settings",
   "managed_translations",
@@ -129,6 +135,39 @@
    "label": "Default App Rows Added",
    "options": "JSON",
    "read_only": 1
+  },
+  {
+   "fieldname": "erp_section",
+   "fieldtype": "Section Break",
+   "label": "ERP App Tile",
+   "description": "Name under the ERP app's icon on the apps screen and dock. The system name above stays in titles, emails and the navbar."
+  },
+  {
+   "fieldname": "app_label",
+   "fieldtype": "Data",
+   "label": "ERP App Name (English)",
+   "placeholder": "Nazim ERP"
+  },
+  {
+   "fieldname": "column_break_erp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "app_label_ar",
+   "fieldtype": "Data",
+   "label": "ERP App Name (Arabic)",
+   "placeholder": "ناظم ERP"
+  },
+  {
+   "fieldname": "health_section",
+   "fieldtype": "Section Break",
+   "label": "Health Check",
+   "description": "Shows whether each part of the brand app ran. Failures never stop the system: they are skipped and logged here."
+  },
+  {
+   "fieldname": "health_html",
+   "fieldtype": "HTML",
+   "label": "Health"
   }
  ],
  "permissions": [
