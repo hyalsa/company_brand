@@ -1,9 +1,9 @@
 /*
  * Nazim (ناظم) theme for Frappe v16 desk, website and login.
  *
- * White stays the base of every surface. The brand navy (#0d3c5c) is used as an
- * accent only: solid buttons, the active item in the sidebar and dock, active
- * tabs, checkboxes, focus rings and a thin line at the top of the page.
+ * Tech light variant: pale blue-gray surfaces, cobalt accents and small static
+ * gradients inspired by the Nazim logo. No animation, blur or external assets.
+ * Native layout, status colours and light/dark theme selection stay intact.
  *
  * Rules for this file (keep them when editing):
  *   - Re-colour design tokens (CSS variables) instead of restyling components.
@@ -16,15 +16,15 @@
 /* ------------------------------------------------------------------ */
 :root,
 [data-theme="light"] {
-	--nazim-50: #f1f6f9;
-	--nazim-100: #e2ecf3;
-	--nazim-200: #c5d9e7;
-	--nazim-300: #93b6cf;
-	--nazim-500: #2d6a93;
-	--nazim-600: #174f76;
-	--nazim-700: #0d3c5c; /* brand */
-	--nazim-800: #0a304a;
-	--nazim-900: #072438;
+	--nazim-50: #f0f5f7;
+	--nazim-100: #e4eef5;
+	--nazim-200: #b8d0de;
+	--nazim-300: #7394ac;
+	--nazim-500: #3781fc;
+	--nazim-600: #0b2cb1;
+	--nazim-700: #1951fc; /* brand */
+	--nazim-800: #03195b;
+	--nazim-900: #101820;
 
 	--nazim-accent: var(--nazim-700);
 	--nazim-accent-hover: var(--nazim-600);
@@ -32,7 +32,15 @@
 	--nazim-accent-fg: #ffffff;
 	--nazim-tint: var(--nazim-50);
 	--nazim-tint-strong: var(--nazim-100);
-	--nazim-ring: rgba(13, 60, 92, 0.28);
+	--nazim-ring: rgba(25, 81, 252, 0.34);
+	--nazim-link: #0b2cb1;
+	--nazim-edge: #d7e5ed;
+	--nazim-panel: #ffffff;
+	--nazim-shadow: 0 3px 12px rgba(16, 24, 32, 0.06);
+	--nazim-button-gradient: linear-gradient(160deg, #1951fc 0%, #0b2cb1 100%);
+	--nazim-nav-gradient: linear-gradient(100deg, rgba(184, 208, 222, 0.19), transparent 75%);
+	--nazim-login-bg: radial-gradient(ellipse at 12% 16%, #cbe9fd 0%, transparent 55%),
+		linear-gradient(140deg, #f0f5f7, #e4eef5);
 
 	/* Frappe tokens that carry the "primary" colour */
 	--primary: var(--nazim-accent);
@@ -50,13 +58,21 @@
 }
 
 [data-theme="dark"] {
-	--nazim-accent: #2f6f9c;
-	--nazim-accent-hover: #3b80b0;
-	--nazim-accent-active: #285f86;
+	--nazim-accent: #2459d5;
+	--nazim-accent-hover: #1d4ed8;
+	--nazim-accent-active: #0b2cb1;
 	--nazim-accent-fg: #ffffff;
-	--nazim-tint: rgba(47, 111, 156, 0.16);
-	--nazim-tint-strong: rgba(47, 111, 156, 0.26);
-	--nazim-ring: rgba(91, 151, 196, 0.45);
+	--nazim-tint: rgba(115, 148, 172, 0.17);
+	--nazim-tint-strong: rgba(115, 148, 172, 0.27);
+	--nazim-ring: rgba(184, 208, 222, 0.55);
+	--nazim-link: #b8d0de;
+	--nazim-edge: #354b60;
+	--nazim-panel: #182532;
+	--nazim-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+	--nazim-button-gradient: linear-gradient(160deg, #2459d5 0%, #0b2cb1 100%);
+	--nazim-nav-gradient: linear-gradient(100deg, rgba(115, 148, 172, 0.12), transparent 75%);
+	--nazim-login-bg: radial-gradient(ellipse at 12% 16%, #354b60 0%, transparent 55%),
+		linear-gradient(140deg, #101820, #101f30);
 
 	--primary: var(--nazim-accent);
 	--primary-color: var(--nazim-accent);
@@ -137,7 +153,7 @@ body::before {
 
 .standard-sidebar-item.active-sidebar .item-anchor,
 .active-sidebar .item-anchor {
-	color: var(--nazim-accent);
+	color: var(--nazim-link);
 }
 
 body .dock {
@@ -154,7 +170,7 @@ body .dock .dock-item.active {
 /* ------------------------------------------------------------------ */
 .form-tabs-list .form-tabs .nav-item .nav-link.active {
 	border-bottom-color: var(--nazim-accent);
-	color: var(--nazim-accent);
+	color: var(--nazim-link);
 }
 
 .es-tabs__indicator {
@@ -179,7 +195,7 @@ body .dock .dock-item.active {
 .frappe-control[data-fieldtype="Text Editor"] a,
 .web-page-content a:not(.btn),
 .from-markdown a:not(.btn) {
-	color: var(--nazim-accent);
+	color: var(--nazim-link);
 }
 
 /* ------------------------------------------------------------------ */
@@ -200,4 +216,41 @@ body .dock .dock-item.active {
 }
 img[src*="/company_brand/images/nazim-logo.webp"] {
 	object-fit: contain;
+}
+
+/* Tech light: decorative, static CSS only. No layout changes or blur. */
+@media screen and (forced-colors: none) {
+	body::before {
+		background: linear-gradient(90deg, #03195b, #1951fc, #3781fc, #b8d0de);
+	}
+
+	/* Preserve native navbar background and layout; add a faint tint. */
+	.navbar {
+		background-image: var(--nazim-nav-gradient);
+	}
+
+	/* Only the login-style page carrying the application logo. */
+	body:has(.page-card .page-card-head .app-logo) {
+		background-image: var(--nazim-login-bg);
+	}
+
+	.page-card:has(.page-card-head .app-logo) {
+		background-color: var(--nazim-panel);
+		border: 1px solid var(--nazim-edge);
+		border-radius: 12px;
+		box-shadow: var(--nazim-shadow);
+	}
+
+	/* Existing primary controls; disabled and destructive controls are untouched. */
+	.btn.btn-primary:not(:disabled):not(.disabled):not([aria-disabled="true"]):not(.btn-danger):not(.btn-warning):not(.btn-success):not(:hover):not(:active),
+	.es-button[data-variant="solid"]:not([data-theme]):not(:disabled):not([aria-disabled="true"]):not(:hover):not(:active),
+	.es-button[data-variant="solid"][data-theme="gray"]:not(:disabled):not([aria-disabled="true"]):not(:hover):not(:active) {
+		background-image: var(--nazim-button-gradient);
+	}
+
+	/* Small shadows only on existing desk widgets, not on every table row. */
+	.layout-main-section .widget {
+		border-color: var(--nazim-edge);
+		box-shadow: var(--nazim-shadow);
+	}
 }

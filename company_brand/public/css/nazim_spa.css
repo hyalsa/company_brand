@@ -2,8 +2,8 @@
  * Nazim (ناظم) accent for Frappe single-page apps (Frappe HR mobile, CRM,
  * Helpdesk, ...) built with frappe-ui.
  *
- * Same rules as nazim_theme.css: white stays the base, navy #0d3c5c is the accent,
- * nothing is hidden, status colours (red / green / orange) are left alone.
+ * Tech light variant: cobalt accent and small static gradients. No new assets,
+ * animations or blur. Native layout, visibility and status colours stay intact.
  *
  * frappe-ui paints its default "solid" button and checked switch with
  * bg-surface-gray-10 (newer apps, e.g. CRM) or bg-surface-gray-7 (older apps,
@@ -15,17 +15,19 @@
 
 :root,
 [data-theme="light"] {
-	--nazim-accent: #0d3c5c;
-	--nazim-accent-hover: #174f76;
-	--nazim-accent-active: #0a304a;
+	--nazim-accent: #1951fc;
+	--nazim-accent-hover: #0b2cb1;
+	--nazim-accent-active: #03195b;
 	--nazim-accent-fg: #ffffff;
+	--nazim-button-gradient: linear-gradient(160deg, #1951fc 0%, #0b2cb1 100%);
 }
 
 [data-theme="dark"] {
-	--nazim-accent: #2f6f9c;
-	--nazim-accent-hover: #3b80b0;
-	--nazim-accent-active: #285f86;
+	--nazim-accent: #2459d5;
+	--nazim-accent-hover: #1d4ed8;
+	--nazim-accent-active: #0b2cb1;
 	--nazim-accent-fg: #ffffff;
+	--nazim-button-gradient: linear-gradient(160deg, #2459d5 0%, #0b2cb1 100%);
 }
 
 /* Brand line at the very top (decorative, click-through) */
@@ -75,4 +77,16 @@ input[type="radio"]:checked {
 button:focus-visible,
 a:focus-visible {
 	outline-color: var(--nazim-accent);
+}
+
+/* Match Desk's tech light accent without adding new selectors for app layout. */
+@media screen and (forced-colors: none) {
+	body::before {
+		background: linear-gradient(90deg, #03195b, #1951fc, #3781fc, #b8d0de);
+	}
+
+	button.bg-surface-gray-10:not(:disabled):not([aria-disabled="true"]):not(:hover):not(:active),
+	button.bg-surface-gray-7:not(:disabled):not([aria-disabled="true"]):not(:hover):not(:active) {
+		background-image: var(--nazim-button-gradient);
+	}
 }
