@@ -7,6 +7,10 @@ from frappe.model.document import Document
 
 class BrandSettings(Document):
 	def validate(self):
+		from company_brand.branding import DEFAULTS
+
+		self.logo = DEFAULTS.mark
+		self.favicon = DEFAULTS.favicon
 		for field in ("brand_name", "brand_name_ar", "source_name"):
 			self.set(field, (self.get(field) or "").strip())
 		if self.source_name and self.source_name in (self.brand_name, self.brand_name_ar):

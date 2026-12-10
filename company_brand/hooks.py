@@ -18,12 +18,8 @@ web_include_css = ["/assets/company_brand/css/nazim_theme.css"]
 # Favicon and splash for desk and website pages.
 # `website_context` keeps the last installed app's value, so these
 # replace the ERPNext ones without editing ERPNext.
-# Website Settings (favicon / splash image) still wins if set by the user.
+# The fixed logo is applied by update_website_context while branding is enabled.
 # ------------------------------------------------------------------
-website_context = {
-	"favicon": "/assets/company_brand/images/nazim-favicon.svg",
-	"splash_image": "/assets/company_brand/images/nazim-mark.svg",
-}
 update_website_context = ["company_brand.branding.update_website_context"]
 
 # ------------------------------------------------------------------

@@ -186,7 +186,18 @@ body .dock .dock-item.active {
 /* Login and other website cards                                       */
 /* ------------------------------------------------------------------ */
 .page-card .page-card-head .app-logo {
-	width: 48px;
-	height: 48px;
-	border-radius: 12px;
+	width: 80px;
+	height: 80px;
+	max-width: 100%;
+	object-fit: contain;
+}
+
+/* Keep the fixed Nazim mark clear without stretching it in navigation. */
+.navbar img[src*="/company_brand/images/nazim-logo.webp"] {
+	width: 40px;
+	height: 40px;
+	object-fit: contain;
+}
+img[src*="/company_brand/images/nazim-logo.webp"] {
+	object-fit: contain;
 }

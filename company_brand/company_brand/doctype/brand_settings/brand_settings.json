@@ -77,7 +77,8 @@
    "fieldname": "logo",
    "fieldtype": "Attach Image",
    "label": "Logo (square)",
-   "description": "Square logo, SVG or PNG (at least 128×128). Leave empty to use the built-in temporary logo."
+   "description": "Fixed bundled Nazim logo.",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_logo",
@@ -87,7 +88,8 @@
    "fieldname": "favicon",
    "fieldtype": "Attach Image",
    "label": "Favicon",
-   "description": "Browser tab icon. Leave empty to use the logo."
+   "description": "Fixed bundled Nazim logo.",
+   "read_only": 1
   },
   {
    "fieldname": "apps_section",

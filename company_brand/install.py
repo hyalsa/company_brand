@@ -134,6 +134,8 @@ def apply_brand():
 
 	wanted = [
 		("Navbar Settings", "app_logo", brand.mark, False),
+		("Website Settings", "favicon", brand.favicon, False),
+		("Website Settings", "splash_image", brand.mark, False),
 		("Website Settings", "app_name", label, False),
 		("System Settings", "app_name", label, False),
 		("System Settings", "disable_standard_email_footer", 1, True),
@@ -151,7 +153,12 @@ def apply_brand():
 		]
 
 	for doctype, field, value, also_default in wanted:
-		_set_setting(doctype, field, value, also_default)
+		fixed_logo = (doctype, field) in {
+			("Navbar Settings", "app_logo"),
+			("Website Settings", "favicon"),
+			("Website Settings", "splash_image"),
+		}
+		_set_setting(doctype, field, value, also_default, force=fixed_logo)
 
 	# Settings the brand no longer manages (e.g. the CRM row was removed): put them back.
 	backup = _get_json("previous_settings")
@@ -192,7 +199,9 @@ def _restore_setting(key, entry):
 # ------------------------------------------------------------------
 # Settings with backup
 # ------------------------------------------------------------------
-def _set_setting(doctype, field, value, also_default=False):
+def _set_setting(doctype, field, value, also_default=False, force=False):
+	if not frappe.db.exists("DocType", doctype) or not frappe.get_meta(doctype).has_field(field):
+		return
 	backup = _get_json("previous_settings")
 	key = f"{doctype}|{field}"
 	current = frappe.db.get_single_value(doctype, field)
@@ -200,7 +209,10 @@ def _set_setting(doctype, field, value, also_default=False):
 
 	# Someone changed this setting by hand after the brand set it: their value stays.
 	if entry and str(current or "") != str(entry.get("ours") or ""):
-		return
+		if not force:
+			return
+		# Keep a later manual value for restoration when branding is disabled.
+		entry["previous"] = current
 
 	if not entry:
 		entry = backup[key] = {"previous": current, "default": also_default}

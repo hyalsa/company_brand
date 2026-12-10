@@ -18,10 +18,10 @@ DEFAULTS = frappe._dict(
 	brand_name_ar="ناظم",
 	source_name="ERPNext",
 	source_app="erpnext",
-	mark=f"{ASSETS}/nazim-mark.svg",
-	favicon=f"{ASSETS}/nazim-favicon.svg",
-	logo_en=f"{ASSETS}/nazim-logo-en.svg",
-	logo_ar=f"{ASSETS}/nazim-logo-ar.svg",
+	mark=f"{ASSETS}/nazim-logo.webp",
+	favicon=f"{ASSETS}/nazim-logo.webp",
+	logo_en=f"{ASSETS}/nazim-logo.webp",
+	logo_ar=f"{ASSETS}/nazim-logo.webp",
 )
 
 # Other Frappe apps: default names, the product name to replace in UI text,
@@ -101,12 +101,7 @@ def get_brand() -> frappe._dict:
 			brand.brand_name = (doc.brand_name or "").strip() or DEFAULTS.brand_name
 			brand.brand_name_ar = (doc.brand_name_ar or "").strip() or brand.brand_name
 			brand.source_name = (doc.source_name or "").strip() or DEFAULTS.source_name
-			if doc.logo:
-				brand.mark = doc.logo
-			if doc.favicon:
-				brand.favicon = doc.favicon
-			elif doc.logo:
-				brand.favicon = doc.logo
+			# The main Nazim logo is bundled and fixed; other app icons remain configurable.
 
 		apps = {
 			DEFAULTS.source_app: {
@@ -197,16 +192,13 @@ def boot_session(bootinfo):
 
 
 def update_website_context(context):
-	"""Favicon and splash for website / login / desk pages, unless set in Website Settings."""
+	"""Use the fixed Nazim favicon and splash while branding is enabled."""
 	brand = get_brand()
 	if not brand.enabled:
 		return
 
-	settings = frappe.get_cached_doc("Website Settings")
-	if not (settings.favicon and settings.favicon != "attach_files:"):
-		context["favicon"] = brand.favicon
-	if not settings.splash_image:
-		context["splash_image"] = brand.mark
+	context["favicon"] = brand.favicon
+	context["splash_image"] = brand.mark
 
 
 @frappe.whitelist()
